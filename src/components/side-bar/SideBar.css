@@ -1,0 +1,27 @@
+.custom-icon {
+    font-size: 28px;
+    color: royalblue;
+}
+
+.square-button {
+    width: 48px;
+    height: 48px;
+    display: block;
+    text-align: center;
+    line-height: 48px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f0f0f0;
+}
+
+.sidebar {
+    background-color: #443f3f;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 10px;
+    gap: 15px;
+    width: fit-content;
+    height: 100vh;
+}

@@ -1,0 +1,17 @@
+.StartPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: linear-gradient(to bottom, #f9f9f9, #e0e0e0);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 2rem;
+}
+
+.StartPage p {
+    font-size: 28px;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 24px;
+}
