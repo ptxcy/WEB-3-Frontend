@@ -232,3 +232,20 @@
 .modal label select {
     margin-top: 0.2rem;
 }
+
+.field-error {
+    color: #b00020;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+}
+
+.modal input[type="text"].input-error {
+    border: 2px solid #b00020;
+    box-shadow: 0 0 0 3px rgba(176, 0, 32, 0.15);
+}
+
+.modal input[type="text"].input-error:focus {
+    border-color: #b00020;
+    outline: none;
+}

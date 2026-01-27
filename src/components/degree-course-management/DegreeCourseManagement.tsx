@@ -71,6 +71,8 @@ function DegreeCourseManagementPage() {
     const isAdmin = useSelector((state: RootState) => state.userContext.isAdmin);
     const username = useSelector((state: RootState) => state.userContext.username);
 
+    const [createErrors, setCreateErrors] = useState<Partial<Record<keyof IDegreeCourse, string>>>({});
+    const [editErrors, setEditErrors] = useState<Partial<Record<keyof IDegreeCourse, string>>>({});
     const [degreeCourses, setDegreeCourses] = useState<IDegreeCourse[] | null>(null);
     const [editDialogOpen, setEditDialogOpen] = useState(false);
     const [selectedCourse, setSelectedCourse] = useState<IDegreeCourse | null>(null);
@@ -87,6 +89,88 @@ function DegreeCourseManagementPage() {
         departmentName: "",
         departmentShortName: ""
     });
+
+    const validateCreateCourse = (course: IDegreeCourse) => {
+        const errors: Partial<Record<keyof IDegreeCourse, string>> = {};
+
+        const required: Array<{ key: keyof IDegreeCourse; label: string }> = [
+            { key: "name", label: "Name" },
+            { key: "shortName", label: "Kurzname" },
+            { key: "universityName", label: "Universität" },
+            { key: "universityShortName", label: "Uni-Kurzname" },
+            { key: "departmentName", label: "Fachbereich" },
+            { key: "departmentShortName", label: "Fachbereich-Kurzname" },
+        ];
+
+        for (const { key, label } of required) {
+            const value = (course[key] as unknown as string) ?? "";
+            if (typeof value !== "string" || value.trim().length === 0) {
+                errors[key] = `${label} darf nicht leer sein.`;
+            }
+        }
+
+        setCreateErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
+    const setCreateField = (key: keyof IDegreeCourse, value: string) => {
+        setNewCourse((prev) => ({ ...prev, [key]: value }));
+        setCreateErrors((prev) => {
+            if (!prev[key]) return prev;
+            const next = { ...prev };
+            if (value.trim().length > 0) delete next[key];
+            return next;
+        });
+    };
+
+    const validateEditCourse = (course: IDegreeCourse) => {
+        const errors: Partial<Record<keyof IDegreeCourse, string>> = {};
+
+        const fields: Array<{ key: keyof IDegreeCourse; label: string }> = [
+            { key: "name", label: "Name" },
+            { key: "shortName", label: "Kurzname" },
+            { key: "universityName", label: "Universität" },
+            { key: "universityShortName", label: "Uni-Kurzname" },
+            { key: "departmentName", label: "Fachbereich" },
+            { key: "departmentShortName", label: "Fachbereich-Kurzname" },
+        ];
+
+        for (const { key, label } of fields) {
+            const value = ((course[key] as unknown as string) ?? "").trim();
+            if (value.length > 0 && value.length > 255) {
+                errors[key] = `${label} darf maximal 255 Zeichen lang sein.`;
+            }
+        }
+
+        setEditErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
+    const setEditField = (key: keyof IDegreeCourse, value: string) => {
+        setSelectedCourse((prev) => (prev ? ({ ...prev, [key]: value }) : prev));
+
+        // Live-Validierung: nur max 255 wenn nicht leer
+        setEditErrors((prev) => {
+            const next = { ...prev };
+            const trimmed = value.trim();
+
+            if (trimmed.length > 0 && trimmed.length > 255) {
+                const labelMap: Record<string, string> = {
+                    name: "Name",
+                    shortName: "Kurzname",
+                    universityName: "Universität",
+                    universityShortName: "Uni-Kurzname",
+                    departmentName: "Fachbereich",
+                    departmentShortName: "Fachbereich-Kurzname",
+                };
+                next[key] = `${labelMap[String(key)] ?? String(key)} darf maximal 255 Zeichen lang sein.`;
+            } else {
+                delete next[key];
+            }
+
+            return next;
+        });
+    };
 
     const openDeleteDialog = (course: IDegreeCourse) => {
         setCourseToDelete(course);
@@ -130,6 +214,7 @@ function DegreeCourseManagementPage() {
 
     const handleEdit = (course: IDegreeCourse) => {
         setSelectedCourse(course);
+        setEditErrors({});
         setEditDialogOpen(true);
     };
 
@@ -172,69 +257,121 @@ function DegreeCourseManagementPage() {
                         <h3>Neuen Studiengang erstellen</h3>
 
                         <label>
+                            {createErrors.name && <div className="field-error">{createErrors.name}</div>}
                             Name:
-                            <input id="CreateDegreeCourseComponentEditName" type="text" value={newCourse.name}
-                                   onChange={(e) => setNewCourse({...newCourse, name: e.target.value})}/>
+                            <input
+                                id="CreateDegreeCourseComponentEditName"
+                                className={createErrors.name ? "input-error" : ""}
+                                type="text"
+                                value={newCourse.name}
+                                onChange={(e) => setCreateField("name", e.target.value)}
+                            />
                         </label>
 
                         <label>
+                            {createErrors.shortName && <div className="field-error">{createErrors.shortName}</div>}
                             Kurzname:
-                            <input id="CreateDegreeCourseComponentEditShortName" type="text" value={newCourse.shortName}
-                                   onChange={(e) => setNewCourse({...newCourse, shortName: e.target.value})}/>
+                            <input
+                                id="CreateDegreeCourseComponentEditShortName"
+                                className={createErrors.shortName ? "input-error" : ""}
+                                type="text"
+                                value={newCourse.shortName}
+                                onChange={(e) => setCreateField("shortName", e.target.value)}
+                            />
                         </label>
 
                         <label>
+                            {createErrors.universityName && <div className="field-error">{createErrors.universityName}</div>}
                             Universität:
-                            <input id="CreateDegreeCourseComponentEditUniversityName" type="text" value={newCourse.universityName}
-                                   onChange={(e) => setNewCourse({...newCourse, universityName: e.target.value})}/>
+                            <input
+                                id="CreateDegreeCourseComponentEditUniversityName"
+                                className={createErrors.universityName ? "input-error" : ""}
+                                type="text"
+                                value={newCourse.universityName}
+                                onChange={(e) => setCreateField("universityName", e.target.value)}
+                            />
                         </label>
 
                         <label>
+                            {createErrors.universityShortName && <div className="field-error">{createErrors.universityShortName}</div>}
                             Uni-Kurzname:
-                            <input id="CreateDegreeCourseComponentEditUniversityShortName" type="text" value={newCourse.universityShortName}
-                                   onChange={(e) => setNewCourse({...newCourse, universityShortName: e.target.value})}/>
+                            <input
+                                id="CreateDegreeCourseComponentEditUniversityShortName"
+                                className={createErrors.universityShortName ? "input-error" : ""}
+                                type="text"
+                                value={newCourse.universityShortName}
+                                onChange={(e) => setCreateField("universityShortName", e.target.value)}
+                            />
                         </label>
 
                         <label>
+                            {createErrors.departmentName && <div className="field-error">{createErrors.departmentName}</div>}
                             Fachbereich:
-                            <input id="CreateDegreeCourseComponentEditDepartmentName" type="text" value={newCourse.departmentName}
-                                   onChange={(e) => setNewCourse({...newCourse, departmentName: e.target.value})}/>
+                            <input
+                                id="CreateDegreeCourseComponentEditDepartmentName"
+                                className={createErrors.departmentName ? "input-error" : ""}
+                                type="text"
+                                value={newCourse.departmentName}
+                                onChange={(e) => setCreateField("departmentName", e.target.value)}
+                            />
                         </label>
 
                         <label>
+                            {createErrors.departmentShortName && <div className="field-error">{createErrors.departmentShortName}</div>}
                             Fachbereich-Kurzname:
-                            <input id="CreateDegreeCourseComponentEditDepartmentShortName" type="text" value={newCourse.departmentShortName}
-                                   onChange={(e) => setNewCourse({...newCourse, departmentShortName: e.target.value})}/>
+                            <input
+                                id="CreateDegreeCourseComponentEditDepartmentShortName"
+                                className={createErrors.departmentShortName ? "input-error" : ""}
+                                type="text"
+                                value={newCourse.departmentShortName}
+                                onChange={(e) => setCreateField("departmentShortName", e.target.value)}
+                            />
                         </label>
 
                         <div className="modal-actions">
-                            <button id="OpenDegreeCourseManagementPageListComponentButton" onClick={() => setCreateDialogOpen(false)}>Abbrechen</button>
-                            <button id="CreateDegreeCourseComponentCreateDegreeCourseButton" onClick={async () => {
-                                console.log("Neuer Kurs:", newCourse);
-                                const response = await fetch(`https://backend/api/degreeCourses`, {
-                                    method: "POST",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "Authorization": "Bearer " + token,
-                                    },
-                                    body: JSON.stringify(newCourse)
-                                });
+                            <button
+                                id="OpenDegreeCourseManagementPageListComponentButton"
+                                onClick={() => {
+                                    setCreateDialogOpen(false);
+                                    setCreateErrors({});
+                                }}
+                            >
+                                Abbrechen
+                            </button>
+                            <button
+                                id="CreateDegreeCourseComponentCreateDegreeCourseButton"
+                                onClick={async () => {
+                                    const isValid = validateCreateCourse(newCourse);
+                                    if (!isValid) return;
 
-                                if (response.status !== 201) {
-                                    console.error("Erstellen fehlgeschlagen:", response);
-                                }
+                                    console.log("Neuer Kurs:", newCourse);
+                                    const response = await fetch(`https://backend/api/degreeCourses`, {
+                                        method: "POST",
+                                        headers: {
+                                            "Content-Type": "application/json",
+                                            "Authorization": "Bearer " + token,
+                                        },
+                                        body: JSON.stringify(newCourse)
+                                    });
 
-                                setCreateDialogOpen(false);
-                                setNewCourse({
-                                    name: "",
-                                    shortName: "",
-                                    universityName: "",
-                                    universityShortName: "",
-                                    departmentName: "",
-                                    departmentShortName: ""
-                                });
-                                refreshCourses();
-                            }}>Erstellen
+                                    if (response.status !== 201) {
+                                        console.error("Erstellen fehlgeschlagen:", response);
+                                    }
+
+                                    setCreateDialogOpen(false);
+                                    setCreateErrors({});
+                                    setNewCourse({
+                                        name: "",
+                                        shortName: "",
+                                        universityName: "",
+                                        universityShortName: "",
+                                        departmentName: "",
+                                        departmentShortName: ""
+                                    });
+                                    refreshCourses();
+                                }}
+                            >
+                                Erstellen
                             </button>
                         </div>
                     </div>
@@ -338,73 +475,109 @@ function DegreeCourseManagementPage() {
                         <h3>Studiengang bearbeiten</h3>
 
                         <label id="EditDegreeCourseComponentEditName">
+                            {editErrors.name && <div className="field-error">{editErrors.name}</div>}
                             Name:
-                            <input type="text" value={selectedCourse.name}
-                                   onChange={(e) => setSelectedCourse({...selectedCourse, name: e.target.value})}/>
+                            <input
+                                className={editErrors.name ? "input-error" : ""}
+                                type="text"
+                                value={selectedCourse.name}
+                                onChange={(e) => setEditField("name", e.target.value)}
+                            />
                         </label>
 
                         <label id="EditDegreeCourseComponentEditShortName">
+                            {editErrors.shortName && <div className="field-error">{editErrors.shortName}</div>}
                             Kurzname:
-                            <input type="text" value={selectedCourse.shortName}
-                                   onChange={(e) => setSelectedCourse({...selectedCourse, shortName: e.target.value})}/>
+                            <input
+                                className={editErrors.shortName ? "input-error" : ""}
+                                type="text"
+                                value={selectedCourse.shortName}
+                                onChange={(e) => setEditField("shortName", e.target.value)}
+                            />
                         </label>
 
                         <label id="EditDegreeCourseComponentEditUniversityName">
+                            {editErrors.universityName && <div className="field-error">{editErrors.universityName}</div>}
                             Universität:
-                            <input type="text" value={selectedCourse.universityName}
-                                   onChange={(e) => setSelectedCourse({
-                                       ...selectedCourse,
-                                       universityName: e.target.value
-                                   })}/>
+                            <input
+                                className={editErrors.universityName ? "input-error" : ""}
+                                type="text"
+                                value={selectedCourse.universityName}
+                                onChange={(e) => setEditField("universityName", e.target.value)}
+                            />
                         </label>
 
                         <label id="EditDegreeCourseComponentEditUniversityShortName">
+                            {editErrors.universityShortName && <div className="field-error">{editErrors.universityShortName}</div>}
                             Uni-Kurzname:
-                            <input type="text" value={selectedCourse.universityShortName}
-                                   onChange={(e) => setSelectedCourse({
-                                       ...selectedCourse,
-                                       universityShortName: e.target.value
-                                   })}/>
+                            <input
+                                className={editErrors.universityShortName ? "input-error" : ""}
+                                type="text"
+                                value={selectedCourse.universityShortName}
+                                onChange={(e) => setEditField("universityShortName", e.target.value)}
+                            />
                         </label>
 
                         <label id="EditDegreeCourseComponentEditDepartmentName">
+                            {editErrors.departmentName && <div className="field-error">{editErrors.departmentName}</div>}
                             Fachbereich:
-                            <input type="text" value={selectedCourse.departmentName}
-                                   onChange={(e) => setSelectedCourse({
-                                       ...selectedCourse,
-                                       departmentName: e.target.value
-                                   })}/>
+                            <input
+                                className={editErrors.departmentName ? "input-error" : ""}
+                                type="text"
+                                value={selectedCourse.departmentName}
+                                onChange={(e) => setEditField("departmentName", e.target.value)}
+                            />
                         </label>
 
                         <label id="EditDegreeCourseComponentEditDepartmentShortName">
+                            {editErrors.departmentShortName && <div className="field-error">{editErrors.departmentShortName}</div>}
                             Fachbereich-Kurzname:
-                            <input type="text" value={selectedCourse.departmentShortName}
-                                   onChange={(e) => setSelectedCourse({
-                                       ...selectedCourse,
-                                       departmentShortName: e.target.value
-                                   })}/>
+                            <input
+                                className={editErrors.departmentShortName ? "input-error" : ""}
+                                type="text"
+                                value={selectedCourse.departmentShortName}
+                                onChange={(e) => setEditField("departmentShortName", e.target.value)}
+                            />
                         </label>
 
                         <div className="modal-actions">
-                            <button id="OpenDegreeCourseManagementPageListComponentButton" onClick={() => setEditDialogOpen(false)}>Abbrechen</button>
-                            <button id="EditDegreeCourseComponentSaveDegreeCourseButton" onClick={async () => {
-                                console.log("Bearbeitetes Objekt:", selectedCourse);
-                                const response = await fetch(`https://backend/api/degreeCourses/${selectedCourse?.id}`, {
-                                    method: "PUT",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "Authorization": "Bearer " + token,
-                                    },
-                                    body: JSON.stringify(selectedCourse)
-                                })
+                            <button
+                                id="OpenDegreeCourseManagementPageListComponentButton"
+                                onClick={() => {
+                                    setEditDialogOpen(false);
+                                    setEditErrors({});
+                                }}
+                            >
+                                Abbrechen
+                            </button>
+                            <button
+                                id="EditDegreeCourseComponentSaveDegreeCourseButton"
+                                onClick={async () => {
+                                    if (!selectedCourse) return;
 
-                                if (response.status !== 200) {
-                                    console.log("Updating Failed: {}", response);
-                                }
+                                    const isValid = validateEditCourse(selectedCourse);
+                                    if (!isValid) return;
 
-                                setEditDialogOpen(false);
-                                refreshCourses();
-                            }}>Speichern
+                                    console.log("Bearbeitetes Objekt:", selectedCourse);
+                                    const response = await fetch(`https://backend/api/degreeCourses/${selectedCourse?.id}`, {
+                                        method: "PUT",
+                                        headers: {
+                                            "Content-Type": "application/json",
+                                            "Authorization": "Bearer " + token,
+                                        },
+                                        body: JSON.stringify(selectedCourse)
+                                    });
+
+                                    if (response.status !== 200) {
+                                        console.log("Updating Failed: {}", response);
+                                    }
+
+                                    setEditDialogOpen(false);
+                                    setEditErrors({});
+                                    refreshCourses();
+                                }}
+                            >
+                                Speichern
                             </button>
                         </div>
                     </div>
