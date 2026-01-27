@@ -9,6 +9,9 @@ import {
     setReduxUsername
 } from "../../../../redux/store";
 
+const env = process.env.REACT_APP_ENVIRONMENT;
+const host = env === "prd" ? "backend" : "localhost";
+
 function LoginButton() {
     const token = useSelector((state: RootState) => state.userContext.token);
     const pagetype = useSelector((state: RootState) => state.userContext.pageType);
@@ -23,7 +26,7 @@ function LoginButton() {
 
     const handleConfirmLogin = async () => {
         try {
-            const response = await fetch("https://backend/api/authenticate", {
+            const response = await fetch(`https://${host}/api/authenticate`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -45,7 +48,7 @@ function LoginButton() {
             }
 
 
-            const info = await fetch(`https://backend/api/users/${username}`, {
+            const info = await fetch(`https://${host}/api/users/${username}`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",

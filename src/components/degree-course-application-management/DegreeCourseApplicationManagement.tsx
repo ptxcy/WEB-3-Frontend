@@ -3,6 +3,9 @@ import "./DegreeCourseApplicationManagement.css"; // Du kannst denselben Style v
 import { useDispatch, useSelector } from "react-redux";
 import { PageType, RootState } from "../../redux/store";
 
+const env = process.env.REACT_APP_ENVIRONMENT;
+const host = env === "prd" ? "backend" : "localhost";
+
 export interface IDegreeCourseApplication {
     id?: string;
     applicantUserID: string;
@@ -13,9 +16,9 @@ export interface IDegreeCourseApplication {
 }
 
 async function fetchAllCourseApplications(token: string, isAdmin: boolean): Promise<IDegreeCourseApplication[] | undefined> {
-    let apiPath = "https://backend/api/degreeCourseApplications"
+    let apiPath = `https://${host}/api/degreeCourseApplications`
     if(!isAdmin) {
-        apiPath = "https://backend/api/degreeCourseApplications/myApplications";
+        apiPath = "https://${host}/api/degreeCourseApplications/myApplications";
     }
 
     const response = await fetch(apiPath, {
@@ -46,7 +49,7 @@ async function fetchAllCourseApplications(token: string, isAdmin: boolean): Prom
 }
 
 async function deleteApplication(id: string, token: string) {
-    const response = await fetch(`https://backend/api/degreeCourseApplications/${id}`, {
+    const response = await fetch(`https://${host}/api/degreeCourseApplications/${id}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",

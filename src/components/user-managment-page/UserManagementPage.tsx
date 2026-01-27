@@ -4,6 +4,9 @@ import {PageType, RootState, setPageType} from "../../redux/store";
 import './UserManagementPage.css';
 import {gunzip} from "node:zlib";
 
+const env = process.env.REACT_APP_ENVIRONMENT;
+const host = env === "prd" ? "backend" : "localhost";
+
 export interface IUser {
     username: string;
     isAdmin: boolean;
@@ -13,7 +16,7 @@ export interface IUser {
 }
 
 async function fetchAllUsers(token: string): Promise<IUser[] | undefined> {
-    const response = await fetch("https://backend/api/users", {
+    const response = await fetch(`https://${host}/api/users`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -168,7 +171,7 @@ function UserManagementPage() {
                                 id="EditUserComponentSaveUserButton"
                                 onClick={async () => {
                                     if (!token) return;
-                                    const response = await fetch(`https://backend/api/users/${selectedUser?.username}`, {
+                                    const response = await fetch(`https://${host}/api/users/${selectedUser?.username}`, {
                                         method: "PUT",
                                         headers: {
                                             "Content-Type": "application/json",
@@ -245,7 +248,7 @@ function UserManagementPage() {
                                         return;
                                     }
 
-                                    const response = await fetch("https://backend/api/users", {
+                                    const response = await fetch(`https://${host}/api/users`, {
                                         method: "POST",
                                         headers: {
                                             "Content-Type": "application/json",
@@ -298,7 +301,7 @@ function UserManagementPage() {
                                 onClick={async () => {
                                     if (!token || !selectedUser) return;
 
-                                    const response = await fetch(`https://backend/api/users/${selectedUser.username}`, {
+                                    const response = await fetch(`https://${host}/api/users/${selectedUser.username}`, {
                                         method: "DELETE",
                                         headers: {
                                             "Content-Type": "application/json",
