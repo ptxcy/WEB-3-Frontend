@@ -4,7 +4,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { PageType, RootState } from "../../redux/store";
 
 const env = process.env.REACT_APP_ENVIRONMENT;
-const host = env === "prd" ? "backend" : "localhost";
+const host = {
+    "prd": "backend",
+    "test": "backend",
+    "local": "localhost"
+}[env || "local"];
+
+const protocol = {
+    "prd": "http://",
+    "test": "https://",
+    "local": "http://"
+}[env || "local"];
 
 export interface IDegreeCourseApplication {
     id?: string;
@@ -16,9 +26,9 @@ export interface IDegreeCourseApplication {
 }
 
 async function fetchAllCourseApplications(token: string, isAdmin: boolean): Promise<IDegreeCourseApplication[] | undefined> {
-    let apiPath = `https://${host}/api/degreeCourseApplications`
+    let apiPath = `${protocol}${host}/api/degreeCourseApplications`
     if(!isAdmin) {
-        apiPath = `https://${host}/api/degreeCourseApplications/myApplications`;
+        apiPath = `${protocol}${host}/api/degreeCourseApplications/myApplications`;
     }
 
     const response = await fetch(apiPath, {
@@ -49,7 +59,7 @@ async function fetchAllCourseApplications(token: string, isAdmin: boolean): Prom
 }
 
 async function deleteApplication(id: string, token: string) {
-    const response = await fetch(`https://${host}/api/degreeCourseApplications/${id}`, {
+    const response = await fetch(`${protocol}${host}/api/degreeCourseApplications/${id}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",

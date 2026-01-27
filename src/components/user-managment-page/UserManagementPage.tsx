@@ -5,7 +5,17 @@ import './UserManagementPage.css';
 import {gunzip} from "node:zlib";
 
 const env = process.env.REACT_APP_ENVIRONMENT;
-const host = env === "prd" ? "backend" : "localhost";
+const host = {
+    "prd": "backend",
+    "test": "backend",
+    "local": "localhost"
+}[env || "local"];
+
+const protocol = {
+    "prd": "http://",
+    "test": "https://",
+    "local": "http://"
+}[env || "local"];
 
 export interface IUser {
     username: string;
@@ -16,7 +26,7 @@ export interface IUser {
 }
 
 async function fetchAllUsers(token: string): Promise<IUser[] | undefined> {
-    const response = await fetch(`https://${host}/api/users`, {
+    const response = await fetch(`${protocol}${host}/api/users`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -171,7 +181,7 @@ function UserManagementPage() {
                                 id="EditUserComponentSaveUserButton"
                                 onClick={async () => {
                                     if (!token) return;
-                                    const response = await fetch(`https://${host}/api/users/${selectedUser?.username}`, {
+                                    const response = await fetch(`${protocol}${host}/api/users/${selectedUser?.username}`, {
                                         method: "PUT",
                                         headers: {
                                             "Content-Type": "application/json",
@@ -248,7 +258,7 @@ function UserManagementPage() {
                                         return;
                                     }
 
-                                    const response = await fetch(`https://${host}/api/users`, {
+                                    const response = await fetch(`${protocol}${host}/api/users`, {
                                         method: "POST",
                                         headers: {
                                             "Content-Type": "application/json",
@@ -301,7 +311,7 @@ function UserManagementPage() {
                                 onClick={async () => {
                                     if (!token || !selectedUser) return;
 
-                                    const response = await fetch(`https://${host}/api/users/${selectedUser.username}`, {
+                                    const response = await fetch(`${protocol}${host}/api/users/${selectedUser.username}`, {
                                         method: "DELETE",
                                         headers: {
                                             "Content-Type": "application/json",

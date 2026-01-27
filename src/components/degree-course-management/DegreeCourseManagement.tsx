@@ -4,7 +4,17 @@ import {useDispatch, useSelector} from "react-redux";
 import {PageType, RootState} from "../../redux/store";
 
 const env = process.env.REACT_APP_ENVIRONMENT;
-const host = env === "prd" ? "backend" : "localhost";
+const host = {
+    "prd": "backend",
+    "test": "backend",
+    "local": "localhost"
+}[env || "local"];
+
+const protocol = {
+    "prd": "http://",
+    "test": "https://",
+    "local": "http://"
+}[env || "local"];
 
 export interface IDegreeCourse {
     id?: string;
@@ -25,7 +35,7 @@ export interface IDegreeCourseApplication {
 }
 
 async function fetchAllDegreeCourses(token: string): Promise<IDegreeCourse[] | undefined> {
-    const response = await fetch(`https://${host}/api/degreeCourses`, {
+    const response = await fetch(`${protocol}${host}/api/degreeCourses`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -54,7 +64,7 @@ async function fetchAllDegreeCourses(token: string): Promise<IDegreeCourse[] | u
 }
 
 async function deleteDegreeCourse(id: string, token: any) {
-    const response = await fetch(`https://${host}/api/degreeCourses/${id}`, {
+    const response = await fetch(`${protocol}${host}/api/degreeCourses/${id}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",
@@ -347,7 +357,7 @@ function DegreeCourseManagementPage() {
                                     if (!isValid) return;
 
                                     console.log("Neuer Kurs:", newCourse);
-                                    const response = await fetch(`https://${host}/api/degreeCourses`, {
+                                    const response = await fetch(`${protocol}${host}/api/degreeCourses`, {
                                         method: "POST",
                                         headers: {
                                             "Content-Type": "application/json",
@@ -451,7 +461,7 @@ function DegreeCourseManagementPage() {
                             <button onClick={() => setCreateApplicationDialogOpen(false)}>Abbrechen</button>
                             <button onClick={async () => {
                                 console.log("Bewerbung gesendet:", applicationDraft);
-                                const response = await fetch(`https://${host}/api/degreeCourseApplications`, {
+                                const response = await fetch(`${protocol}${host}/api/degreeCourseApplications`, {
                                     method: "POST",
                                     headers: {
                                         "Content-Type": "application/json",
@@ -561,7 +571,7 @@ function DegreeCourseManagementPage() {
                                     if (!isValid) return;
 
                                     console.log("Bearbeitetes Objekt:", selectedCourse);
-                                    const response = await fetch(`https://${host}/api/degreeCourses/${selectedCourse?.id}`, {
+                                    const response = await fetch(`${protocol}${host}/api/degreeCourses/${selectedCourse?.id}`, {
                                         method: "PUT",
                                         headers: {
                                             "Content-Type": "application/json",
