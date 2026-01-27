@@ -18,7 +18,7 @@ export interface IDegreeCourseApplication {
 async function fetchAllCourseApplications(token: string, isAdmin: boolean): Promise<IDegreeCourseApplication[] | undefined> {
     let apiPath = `https://${host}/api/degreeCourseApplications`
     if(!isAdmin) {
-        apiPath = "https://${host}/api/degreeCourseApplications/myApplications";
+        apiPath = `https://${host}/api/degreeCourseApplications/myApplications`;
     }
 
     const response = await fetch(apiPath, {
