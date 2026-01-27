@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import "./DegreeCourseApplicationManagement.css"; // Du kannst denselben Style verwenden
+import "./DegreeCourseApplicationManagement.css";
 import { useDispatch, useSelector } from "react-redux";
 import { PageType, RootState } from "../../redux/store";
 
