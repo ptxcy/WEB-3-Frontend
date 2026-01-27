@@ -11,7 +11,7 @@ import {
 
 const env = process.env.REACT_APP_ENVIRONMENT;
 const host = {
-    "prd": "pakl8536-backend.project.ris.bht-berlin.de:3000",
+    "prd": "pakl8536-backend.project.ris.bht-berlin.de",
     "test": "backend",
     "local": "localhost"
 }[env || "local"];
