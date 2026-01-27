@@ -11,7 +11,7 @@ import {
 
 const env = process.env.REACT_APP_ENVIRONMENT;
 const host = {
-    "prd": "backend",
+    "prd": "backend:3000",
     "test": "backend",
     "local": "localhost"
 }[env || "local"];
