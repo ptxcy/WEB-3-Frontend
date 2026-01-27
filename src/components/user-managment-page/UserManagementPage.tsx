@@ -6,7 +6,7 @@ import {gunzip} from "node:zlib";
 
 const env = process.env.REACT_APP_ENVIRONMENT;
 const host = {
-    "prd": "backend:3000",
+    "prd": "pakl8536-backend.project.ris.bht-berlin.de:3000",
     "test": "backend",
     "local": "localhost"
 }[env || "local"];
